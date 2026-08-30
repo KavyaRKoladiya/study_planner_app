@@ -11,27 +11,28 @@ class TimerProvider extends ChangeNotifier {
   final TimerLocalDataSource _dataSource;
 
   Timer? _ticker;
-  String _subject = 'General';
+  String _subjectId = 'general';
   int _elapsedSeconds = 0;
   bool _running = false;
   DateTime? _startedAt;
   List<StudySession> _history = const [];
 
-  String get subject => _subject;
+  String get subjectId => _subjectId;
   int get elapsedSeconds => _elapsedSeconds;
   bool get isRunning => _running;
   List<StudySession> get history => _history;
 
-  Map<String, int> get secondsBySubject {
+  Map<String, int> get minutesBySubject {
     final map = <String, int>{};
     for (final session in _history) {
-      map[session.subject] = (map[session.subject] ?? 0) + session.durationSeconds;
+      map[session.subjectId] =
+          (map[session.subjectId] ?? 0) + session.durationInMinutes;
     }
     return map;
   }
 
-  void setSubject(String subject) {
-    _subject = subject;
+  void setSubjectId(String subjectId) {
+    _subjectId = subjectId;
     notifyListeners();
   }
 
@@ -60,11 +61,12 @@ class TimerProvider extends ChangeNotifier {
   Future<void> stop() async {
     pause();
     if (_elapsedSeconds <= 0) return;
+    final minutes = (_elapsedSeconds / 60).ceil();
     await _dataSource.saveSession(
       StudySession(
-        subject: _subject,
-        durationSeconds: _elapsedSeconds,
-        startedAt: _startedAt ?? DateTime.now(),
+        subjectId: _subjectId,
+        durationInMinutes: minutes,
+        date: _startedAt ?? DateTime.now(),
       ),
     );
     _elapsedSeconds = 0;

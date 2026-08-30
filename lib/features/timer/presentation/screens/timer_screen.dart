@@ -23,7 +23,7 @@ class TimerScreen extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Text(timer.subject, style: Theme.of(context).textTheme.titleLarge),
+            Text(timer.subjectId, style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
             Text(
               _format(timer.elapsedSeconds),

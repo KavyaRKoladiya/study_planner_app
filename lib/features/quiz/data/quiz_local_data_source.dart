@@ -1,5 +1,6 @@
 import '../../../../core/database/app_database.dart';
-import '../domain/models/quiz_models.dart';
+import '../domain/models/quiz_question.dart';
+import '../domain/models/quiz_result.dart';
 
 class QuizLocalDataSource {
   QuizLocalDataSource(this._database);
@@ -9,39 +10,35 @@ class QuizLocalDataSource {
   Future<void> saveResult(QuizResult result) async {
     final db = await _database.database;
     await db.insert('quiz_results', {
-      'subject': result.subject,
-      'chapter': result.chapter,
+      'subject_id': result.subjectId,
       'score': result.score,
-      'total': result.total,
-      'taken_at': result.takenAt.toIso8601String(),
+      'max_score': result.maxScore,
+      'timestamp': result.timestamp.toIso8601String(),
     });
   }
 
   Future<List<QuizResult>> loadResults() async {
     final db = await _database.database;
-    final rows = await db.query('quiz_results', orderBy: 'taken_at DESC');
-    return [
-      for (final row in rows)
-        QuizResult(
-          subject: row['subject'] as String,
-          chapter: row['chapter'] as String,
-          score: row['score'] as int,
-          total: row['total'] as int,
-          takenAt: DateTime.parse(row['taken_at'] as String),
-        ),
-    ];
+    final rows = await db.query('quiz_results', orderBy: 'timestamp DESC');
+    return [for (final row in rows) QuizResult.fromJson(_fromRow(row))];
   }
 
-  List<QuizQuestion> questionsFor({
-    required String subject,
-    required String chapter,
-  }) {
+  List<QuizQuestion> questionsFor(String subjectId) {
     return const [
       QuizQuestion(
-        prompt: 'Sample question — replace with chapter content.',
+        question: 'Sample question — replace with chapter content.',
         options: ['Option A', 'Option B', 'Option C', 'Option D'],
         correctIndex: 0,
       ),
     ];
+  }
+
+  Map<String, dynamic> _fromRow(Map<String, Object?> row) {
+    return {
+      'subjectId': row['subject_id'],
+      'score': row['score'],
+      'maxScore': row['max_score'],
+      'timestamp': row['timestamp'],
+    };
   }
 }

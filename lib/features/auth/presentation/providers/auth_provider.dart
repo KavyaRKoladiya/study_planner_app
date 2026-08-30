@@ -20,7 +20,11 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> login({required String name, required int semester}) async {
-    final student = Student(name: name.trim(), semester: semester);
+    final student = Student(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      name: name.trim(),
+      semester: semester,
+    );
     await _dataSource.saveStudent(student);
     _student = student;
     notifyListeners();

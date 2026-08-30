@@ -39,7 +39,7 @@ class DashboardProvider extends ChangeNotifier {
     return DashboardSnapshot(
       focusSubjects: focus,
       quizAverages: averages,
-      studySeconds: timerProvider.secondsBySubject,
+      studySeconds: timerProvider.minutesBySubject,
       todayBlocks: plannerProvider.today.length,
     );
   }

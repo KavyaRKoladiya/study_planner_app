@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../data/quiz_local_data_source.dart';
-import '../../domain/models/quiz_models.dart';
+import '../../domain/models/quiz_result.dart';
 
 class QuizProvider extends ChangeNotifier {
   QuizProvider(this._dataSource);
@@ -15,7 +15,7 @@ class QuizProvider extends ChangeNotifier {
   Map<String, double> get averageBySubject {
     final totals = <String, List<double>>{};
     for (final result in _history) {
-      totals.putIfAbsent(result.subject, () => []).add(result.percent);
+      totals.putIfAbsent(result.subjectId, () => []).add(result.percent);
     }
     return {
       for (final entry in totals.entries)

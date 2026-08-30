@@ -39,9 +39,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
                 return Card(
                   child: ListTile(
                     title: Text(subject.name),
-                    subtitle: Text(
-                      '${subject.code} · ${subject.chapters.length} chapters',
-                    ),
+                    subtitle: Text('Semester ${subject.semester} · ${subject.id}'),
                   ),
                 );
               },

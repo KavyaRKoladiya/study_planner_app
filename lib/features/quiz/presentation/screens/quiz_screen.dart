@@ -32,9 +32,9 @@ class _QuizScreenState extends State<QuizScreen> {
               itemBuilder: (context, index) {
                 final result = quiz.history[index];
                 return ListTile(
-                  title: Text(result.subject),
-                  subtitle: Text(result.chapter),
-                  trailing: Text('${result.score}/${result.total}'),
+                  title: Text(result.subjectId),
+                  subtitle: Text(result.timestamp.toLocal().toString()),
+                  trailing: Text('${result.score}/${result.maxScore}'),
                 );
               },
             ),

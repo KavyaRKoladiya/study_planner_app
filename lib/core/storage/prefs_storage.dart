@@ -1,9 +1,10 @@
+import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Thin wrapper around SharedPreferences for session-level values.
 class PrefsStorage {
-  static const _studentNameKey = 'student_name';
-  static const _semesterKey = 'semester';
+  static const _studentJsonKey = 'student_json';
 
   SharedPreferences? _prefs;
 
@@ -19,17 +20,17 @@ class PrefsStorage {
     return prefs;
   }
 
-  Future<void> saveSession({required String name, required int semester}) async {
-    await _store.setString(_studentNameKey, name);
-    await _store.setInt(_semesterKey, semester);
+  Future<void> saveStudentJson(Map<String, dynamic> json) async {
+    await _store.setString(_studentJsonKey, jsonEncode(json));
   }
 
-  String? get studentName => _store.getString(_studentNameKey);
-
-  int? get semester => _store.getInt(_semesterKey);
+  Map<String, dynamic>? get studentJson {
+    final raw = _store.getString(_studentJsonKey);
+    if (raw == null) return null;
+    return jsonDecode(raw) as Map<String, dynamic>;
+  }
 
   Future<void> clearSession() async {
-    await _store.remove(_studentNameKey);
-    await _store.remove(_semesterKey);
+    await _store.remove(_studentJsonKey);
   }
 }
