@@ -20,8 +20,25 @@ class MaterialsProvider extends ChangeNotifier {
   int? get semester => _semester;
 
   void loadForSemester(int semester) {
+    applyActiveSemester(semester);
+    notifyListeners();
+  }
+
+  /// Used by [ChangeNotifierProxyProvider] so we do not notify during build.
+  void applyActiveSemester(int? semester) {
+    if (semester == null) {
+      _semester = null;
+      _subjects = const [];
+      _topicMaterials = const [];
+      return;
+    }
+    if (_semester == semester) return;
     _semester = semester;
     _subjects = _dataSource.subjectsForSemester(semester);
+  }
+
+  void clear() {
+    applyActiveSemester(null);
     notifyListeners();
   }
 

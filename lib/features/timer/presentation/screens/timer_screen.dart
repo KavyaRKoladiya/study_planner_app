@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../materials/presentation/providers/materials_provider.dart';
 import '../providers/timer_provider.dart';
 
 class TimerScreen extends StatelessWidget {
@@ -16,6 +17,10 @@ class TimerScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final timer = context.watch<TimerProvider>();
+    final subjects = context.watch<MaterialsProvider>().subjects;
+    final selectedId = subjects.any((subject) => subject.id == timer.subjectId)
+        ? timer.subjectId
+        : (subjects.isEmpty ? null : subjects.first.id);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Study timer')),
@@ -23,7 +28,27 @@ class TimerScreen extends StatelessWidget {
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            Text(timer.subjectId, style: Theme.of(context).textTheme.titleLarge),
+            if (subjects.isEmpty)
+              const Text('No subjects for the selected semester.')
+            else
+              DropdownButtonFormField<String>(
+                initialValue: selectedId,
+                decoration: const InputDecoration(
+                  labelText: 'Subject',
+                  border: OutlineInputBorder(),
+                ),
+                items: [
+                  for (final subject in subjects)
+                    DropdownMenuItem(
+                      value: subject.id,
+                      child: Text(subject.name),
+                    ),
+                ],
+                onChanged: (value) {
+                  if (value == null) return;
+                  context.read<TimerProvider>().setSubjectId(value);
+                },
+              ),
             const SizedBox(height: 16),
             Text(
               _format(timer.elapsedSeconds),

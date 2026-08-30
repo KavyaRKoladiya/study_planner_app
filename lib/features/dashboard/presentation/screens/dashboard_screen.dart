@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../../core/constants/app_constants.dart';
 import '../../../../core/constants/route_names.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
+import '../../../auth/presentation/widgets/semester_selector.dart';
 import '../providers/dashboard_provider.dart';
 
 class DashboardScreen extends StatefulWidget {
@@ -23,6 +24,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
   }
 
+  Future<void> _changeSemester(BuildContext context) async {
+    final auth = context.read<AuthProvider>();
+    final current = auth.activeSemester;
+    if (current == null) return;
+
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) {
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+          child: SemesterSelector(
+            selectedSemester: current,
+            onSelected: (semester) async {
+              await auth.updateSemester(semester);
+              if (sheetContext.mounted) Navigator.of(sheetContext).pop();
+            },
+          ),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final student = context.watch<AuthProvider>().student;
@@ -38,7 +62,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             onPressed: () async {
               await context.read<AuthProvider>().logout();
               if (!context.mounted) return;
-              Navigator.of(context).pushReplacementNamed(RouteNames.login);
+              Navigator.of(context).pushNamedAndRemoveUntil(
+                RouteNames.login,
+                (route) => false,
+              );
             },
             icon: const Icon(Icons.logout),
           ),
@@ -52,6 +79,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ? 'Welcome'
                 : 'Hi ${student.name} · Semester ${student.semester}',
             style: Theme.of(context).textTheme.titleLarge,
+          ),
+          TextButton(
+            onPressed: student == null ? null : () => _changeSemester(context),
+            child: const Text('Change semester'),
           ),
           const SizedBox(height: 8),
           Text(

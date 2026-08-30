@@ -32,8 +32,14 @@ Future<void> main() async {
             AuthLocalDataSource(context.read<PrefsStorage>()),
           )..restoreSession(),
         ),
-        ChangeNotifierProvider(
+        ChangeNotifierProxyProvider<AuthProvider, MaterialsProvider>(
           create: (_) => MaterialsProvider(MaterialsLocalDataSource()),
+          update: (_, auth, materials) {
+            final provider =
+                materials ?? MaterialsProvider(MaterialsLocalDataSource());
+            provider.applyActiveSemester(auth.activeSemester);
+            return provider;
+          },
         ),
         ChangeNotifierProvider(
           create: (context) => QuizProvider(

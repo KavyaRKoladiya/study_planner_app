@@ -4,32 +4,30 @@ import 'package:provider/provider.dart';
 import '../../../auth/presentation/providers/auth_provider.dart';
 import '../providers/materials_provider.dart';
 
-class MaterialsScreen extends StatefulWidget {
+class MaterialsScreen extends StatelessWidget {
   const MaterialsScreen({super.key});
 
   @override
-  State<MaterialsScreen> createState() => _MaterialsScreenState();
-}
-
-class _MaterialsScreenState extends State<MaterialsScreen> {
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final semester =
-          context.read<AuthProvider>().student?.semester ?? 3;
-      context.read<MaterialsProvider>().loadForSemester(semester);
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final semester = context.watch<AuthProvider>().activeSemester;
     final materials = context.watch<MaterialsProvider>();
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Study materials')),
+      appBar: AppBar(
+        title: Text(
+          semester == null
+              ? 'Study materials'
+              : 'Semester $semester materials',
+        ),
+      ),
       body: materials.subjects.isEmpty
-          ? const Center(child: Text('No subjects for this semester yet.'))
+          ? Center(
+              child: Text(
+                semester == null
+                    ? 'Select a semester on the login screen first.'
+                    : 'No subjects for semester $semester yet.',
+              ),
+            )
           : ListView.separated(
               padding: const EdgeInsets.all(16),
               itemCount: materials.subjects.length,
@@ -39,7 +37,7 @@ class _MaterialsScreenState extends State<MaterialsScreen> {
                 return Card(
                   child: ListTile(
                     title: Text(subject.name),
-                    subtitle: Text('Semester ${subject.semester} · ${subject.id}'),
+                    subtitle: Text(subject.id),
                   ),
                 );
               },
