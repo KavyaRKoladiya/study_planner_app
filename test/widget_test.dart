@@ -1,30 +1,68 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:study_planner_app/main.dart';
+import 'package:study_planner_app/app.dart';
+import 'package:study_planner_app/core/constants/app_constants.dart';
+import 'package:study_planner_app/core/database/app_database.dart';
+import 'package:study_planner_app/core/storage/prefs_storage.dart';
+import 'package:study_planner_app/features/auth/data/auth_local_data_source.dart';
+import 'package:study_planner_app/features/auth/presentation/providers/auth_provider.dart';
+import 'package:study_planner_app/features/dashboard/presentation/providers/dashboard_provider.dart';
+import 'package:study_planner_app/features/materials/data/materials_local_data_source.dart';
+import 'package:study_planner_app/features/materials/presentation/providers/materials_provider.dart';
+import 'package:study_planner_app/features/planner/presentation/providers/planner_provider.dart';
+import 'package:study_planner_app/features/quiz/data/quiz_local_data_source.dart';
+import 'package:study_planner_app/features/quiz/presentation/providers/quiz_provider.dart';
+import 'package:study_planner_app/features/timer/data/timer_local_data_source.dart';
+import 'package:study_planner_app/features/timer/presentation/providers/timer_provider.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('Login screen shows Study Planner', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = PrefsStorage();
+    await prefs.init();
+    final database = AppDatabase();
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          Provider<AppDatabase>.value(value: database),
+          Provider<PrefsStorage>.value(value: prefs),
+          ChangeNotifierProvider(
+            create: (_) => AuthProvider(AuthLocalDataSource(prefs)),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => MaterialsProvider(MaterialsLocalDataSource()),
+          ),
+          ChangeNotifierProvider(
+            create: (_) => QuizProvider(QuizLocalDataSource(database)),
+          ),
+          ChangeNotifierProvider(
+            create: (context) => TimerProvider(
+              TimerLocalDataSource(context.read<AppDatabase>()),
+            ),
+          ),
+          ChangeNotifierProvider(
+            create: (context) => PlannerProvider(
+              quizProvider: context.read<QuizProvider>(),
+            ),
+          ),
+          ChangeNotifierProvider(
+            create: (context) => DashboardProvider(
+              quizProvider: context.read<QuizProvider>(),
+              timerProvider: context.read<TimerProvider>(),
+              plannerProvider: context.read<PlannerProvider>(),
+            ),
+          ),
+        ],
+        child: const StudyPlannerApp(),
+      ),
+    );
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    expect(find.text(AppConstants.appName), findsOneWidget);
+    expect(find.text('Continue'), findsOneWidget);
   });
 }

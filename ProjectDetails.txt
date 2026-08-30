@@ -1,0 +1,63 @@
+Study Planner – Project Functionalities
+
+1. Project Overview
+Study Planner is a Flutter and Dart-based mobile application designed to help Computer Engineering students organize their studies, access academic resources, practice through quizzes, and create personalized study schedules.
+The initial version of the application will be developed for Computer Engineering students and will provide content according to the student's semester and subjects.
+
+2. Main Functionalities
+
+1] Student Login
+Students can log in to the application.
+The student selects their semester.
+The application displays subjects and resources according to the selected semester.
+
+2] Subject-wise Study Material
+Students can access study materials organized according to:
+Semester
+Subject
+Chapter/Topic
+
+3] Chapter/Topic-wise Quiz
+Students can attempt quizzes for individual chapters/topics.
+The application calculates the quiz score.
+Previous quiz performances can be used to identify weak and strong subjects.
+
+4] Important Questions
+Students can view important questions for each subject.
+Questions can be organized chapter/topic-wise for easier preparation.
+
+5] Previous Year Question Papers
+Students can access PYQ papers according to their semester and subjects.
+This helps students practice for examinations.
+
+6] Study Timer
+Students can select a subject and start a study timer.
+Timer supports starting, pausing, resuming, and stopping.
+Study time can be recorded for each subject.
+
+7] Personalized Study Planner
+The application analyzes the student's previous quiz performance.
+Subjects in which the student performs poorly receive more study time.
+Stronger subjects receive comparatively less time.
+The application generates a study schedule based on the student's performance.
+
+8] Progress Tracking
+Students can view their quiz performance and study progress.
+Subject-wise performance can be displayed.
+Subjects can be categorized as Good, Average, or Needs Focus.
+
+9] Study History
+The application maintains a record of study sessions.
+Students can see how much time they have spent studying each subject.
+
+10] Dashboard
+The dashboard provides a quick overview of:
+Today's study schedule
+Subject progress
+Quiz performance
+Study time
+Subjects requiring more focus
+
+3. Target Users
+The initial version is intended for Computer Engineering students. The application can later be extended to other engineering branches and semesters.
+
